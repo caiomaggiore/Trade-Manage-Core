@@ -1,8 +1,8 @@
-﻿{
+{
   "manifest_version": 3,
   "name": "Trade Manager Core",
-  "version": "0.0.6",
-  "description": "Core enxuto com UI via iframe, logging, settings e painel de desenvolvimento.",
+  "version": "0.2.55",
+  "description": "Trade Manager Core. Estratégia Trend and Zones no painel lateral do Chrome.",
   "permissions": [
     "storage",
     "tabs",
@@ -10,15 +10,22 @@
     "scripting",
     "notifications",
     "commands",
-    "clipboardWrite"
+    "sidePanel"
   ],
   "host_permissions": [
     "https://pocketoption.com/*",
     "https://www.pocketoption.com/*",
-    "<all_urls>"
+    "https://iqoption.com/*",
+    "https://www.iqoption.com/*"
   ],
   "background": {
     "service_worker": "src/background/background.js"
+  },
+  "action": {
+    "default_title": "Abrir Trade Manager Core"
+  },
+  "side_panel": {
+    "default_path": "src/layout/index.html"
   },
   "content_scripts": [
     {
@@ -27,17 +34,39 @@
         "https://www.pocketoption.com/*"
       ],
       "js": [
-        "src/content/log-sys.js",
-        "src/content/state-manager.js",
-        "src/content/navigation.js",
-        "src/content/capture-screen.js",
-        "src/content/pocket-option-dom.js",
-        "src/content/payout-controller.js",
-        "src/content/asset-manager.js",
-        "src/content/content.js",
-        "src/content/index.js"
+        "src/platform/pocket-chart-reader.js"
       ],
-      "css": ["src/assets/styles/style.css"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://iqoption.com/*",
+        "https://www.iqoption.com/*"
+      ],
+      "js": [
+        "src/platform/iq-chart-reader.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://pocketoption.com/*",
+        "https://www.pocketoption.com/*",
+        "https://iqoption.com/*",
+        "https://www.iqoption.com/*"
+      ],
+      "js": [
+        "src/platform/broker-adapter.js",
+        "src/platform/pocket-option.js",
+        "src/platform/iq-option.js",
+        "src/strategy/trend-and-zones.js",
+        "src/content/strategy-bridge.js",
+        "src/content/trend-runner.js"
+      ],
       "all_frames": false
     }
   ],
@@ -46,24 +75,24 @@
       "resources": [
         "src/layout/*",
         "src/content/*",
-        "src/assets/*"
+        "src/assets/*",
+        "config/*"
       ],
       "matches": [
         "https://pocketoption.com/*",
-        "https://www.pocketoption.com/*"
+        "https://www.pocketoption.com/*",
+        "https://iqoption.com/*",
+        "https://www.iqoption.com/*"
       ]
     }
   ],
-  "action": {
-    "default_title": "Trade Manager Core"
-  },
   "commands": {
     "toggle_interface": {
       "suggested_key": {
         "default": "Ctrl+Shift+Y",
         "mac": "Command+Shift+Y"
       },
-      "description": "Mostrar/ocultar a interface"
+      "description": "Abrir o painel lateral"
     }
   }
 }

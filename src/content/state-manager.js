@@ -1,4 +1,4 @@
-﻿// State Manager Robusto - Trade Manager Core
+// State Manager Robusto - Trade Manager Core
 window.StateManager = new (class {
   constructor() {
     this.config = null;
@@ -36,10 +36,22 @@ window.StateManager = new (class {
 
   async init() {
     try {
+      // ===== CORREÇÃO: Inicialização mais rápida e confiável =====
       await this.loadAll();
-      this.logToSystem('StateManager inicializado com sucesso', 'SUCCESS', 'STATE-MANAGER');
+      
+      // Garantir que está disponível globalmente IMEDIATAMENTE
+      if (!window.StateManager) {
+        window.StateManager = this;
+      }
+      
+      this.logToSystem('✅ StateManager inicializado e disponível globalmente', 'SUCCESS', 'STATE-MANAGER');
     } catch (error) {
-      this.logToSystem(`Erro ao inicializar StateManager: ${error.message}`, 'ERROR', 'STATE-MANAGER');
+      this.logToSystem(`❌ Erro ao inicializar StateManager: ${error.message}`, 'ERROR', 'STATE-MANAGER');
+      
+      // Mesmo com erro, disponibilizar globalmente com configurações padrão
+      if (!window.StateManager) {
+        window.StateManager = this;
+      }
     }
   }
 
@@ -254,3 +266,14 @@ window.StateManager = new (class {
     };
   }
 })();
+
+// ===== GARANTIR DISPONIBILIDADE GLOBAL IMEDIATA =====
+// Baseado no padrão do legado que sempre funcionou
+if (typeof window !== 'undefined') {
+  // Log de inicialização
+  if (window.logToSystem) {
+    window.logToSystem('🚀 StateManager disponível globalmente', 'SUCCESS', 'STATE-MANAGER');
+  } else {
+    console.log('[STATE-MANAGER] 🚀 StateManager disponível globalmente');
+  }
+}

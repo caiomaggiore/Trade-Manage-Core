@@ -1,4 +1,4 @@
-﻿// Sistema Robusto de Logs Centralizados - Trade Manager Core
+// Sistema Robusto de Logs Centralizados - Trade Manager Core
 (function() {
   'use strict';
 

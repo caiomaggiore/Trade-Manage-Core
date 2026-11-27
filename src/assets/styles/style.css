@@ -1,4 +1,4 @@
-﻿/* ================== BASE STYLES ================== */
+/* ================== BASE STYLES ================== */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
 
 :root {
@@ -20,11 +20,11 @@
 /* Estilos específicos apenas para o iframe da extensão */
 #trade-manager-iframe body,
 body.trade-manager-core {
-  width: 480px !important;
-  height: auto !important;
+  width: 100% !important;
+  height: 100vh !important;
   min-height: 100vh;
   margin: 0;
-  padding: 8px;
+  padding: 8px 8px 76px;
   box-sizing: border-box;
   font-family: 'Montserrat', sans-serif;
   font-weight: 300;
@@ -35,7 +35,7 @@ body.trade-manager-core {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
-  max-width: 480px;
+  max-width: none;
 }
 
 /* ================== SISTEMA DE CONTAINERS ================== */
@@ -466,12 +466,16 @@ body.trade-manager-core {
   background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
 }
 
-.btn.menu i {
+.btn.menu i,
+.btn.menu svg {
   color: var(--muted);
-  width: auto;
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
-.btn.menu:hover i {
+.btn.menu:hover i,
+.btn.menu:hover svg {
   color: #495057;
 }
 
@@ -506,6 +510,20 @@ body.trade-manager-core {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-bottom: 12px;
+}
+
+.run-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-bottom: 12px;
+}
+
+.run-actions .btn {
+  width: 100%;
+}
+
+.btn[hidden] {
+  display: none !important;
 }
 
 .panel-grid-3 {
@@ -826,7 +844,7 @@ body.subpage.trade-manager-core {
   bottom: 0;
   left: 0;
   right: 0;
-  width: 480px;
+  width: 100%;
   background: var(--panel);
   border-top: 1px solid var(--border);
   border-radius: 8px 8px 0 0;
@@ -1213,7 +1231,7 @@ body.subpage.trade-manager-core {
 
 .trade-manager-core {
   overflow-x: hidden;
-  max-width: 480px;
+  max-width: none;
 }
 
 .trade-manager-core .container,
@@ -1252,8 +1270,182 @@ body.subpage.trade-manager-core {
   min-width: 0;
 }
 
-.trade-manager-core .panel-item .panel-item-label {
-  flex: 1;
-  max-width: 50%;
-  margin-right: 0;
+.trade-manager-core .run-log {
+  list-style: none;
+  margin: 0;
+  padding: 0 12px 12px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.trade-manager-core .run-log li {
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.trade-manager-core .order-cards {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 4px 10px;
+}
+
+.trade-manager-core .order-empty {
+  margin: 0;
+  padding: 4px 8px 8px;
+  color: var(--muted);
+}
+
+.trade-manager-core .order-card {
+  position: relative;
+  flex: 0 0 168px;
+  border-radius: 8px;
+  padding: 8px 22px 10px 10px;
+  background: #2a2f36;
+  color: #fff;
+}
+
+.trade-manager-core .order-card.up {
+  background: #1c9a52;
+}
+
+.trade-manager-core .order-card.down {
+  background: #a12626;
+}
+
+.trade-manager-core .order-card-side {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.trade-manager-core .order-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.trade-manager-core .order-card-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.trade-manager-core .order-card-name span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-manager-core .order-card-time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-manager-core .order-card-profit {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.trade-manager-core .otc-badge {
+  flex: 0 0 auto;
+  font-size: 9px;
+  line-height: 1;
+  background: #d06a2b;
+  color: #fff;
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-weight: 700;
+}
+
+.trade-manager-core .sheet-wrap {
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.trade-manager-core .sheet {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  background: #fff;
+  color: #1e293b;
+}
+
+.trade-manager-core .sheet th,
+.trade-manager-core .sheet td {
+  padding: 6px 8px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.trade-manager-core .sheet th {
+  font-weight: 600;
+  background: #f8fafc;
+}
+
+.trade-manager-core .sheet tr.win {
+  background: #e7f6ec;
+}
+
+.trade-manager-core .sheet tr.loss {
+  background: #fdecec;
+}
+
+.trade-manager-core .sheet tr.entrada {
+  background: #eef4ff;
+}
+
+.trade-manager-core .order-card-close {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.trade-manager-core .history-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.trade-manager-core .history-actions .btn {
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  white-space: nowrap;
+  line-height: 1;
+  padding: 8px 10px;
+}
+
+@media (min-width: 460px) {
+  .trade-manager-core .history-actions.actions-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .trade-manager-core .history-actions.actions-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.trade-manager-core .review-copy {
+  margin: 0 0 8px;
+  padding: 0 8px;
+  line-height: 1.45;
 }

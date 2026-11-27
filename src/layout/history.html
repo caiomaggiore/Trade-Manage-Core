@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Histórico - Trade Manager Core</title>
+  <link rel="stylesheet" href="../assets/styles/style.css">
+</head>
+<body class="trade-manager-core">
+  <div class="header">
+    <h1 class="app-title">HISTÓRICO</h1>
+    <a class="btn menu" href="index.html" aria-label="Voltar" title="Voltar">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M19 12H6M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+
+  <div class="container">
+    <div class="history-actions actions-3">
+      <button id="importClosed" class="btn primary md" type="button">Conferir ordens</button>
+      <button id="clearHistory" class="btn secondary md" type="button">Limpar histórico</button>
+      <button id="exportData" class="btn secondary md" type="button">Exportar histórico</button>
+    </div>
+    <p id="historyRoom" class="review-copy">Pocket Option</p>
+    <p id="historyNote" class="review-copy"></p>
+    <p id="historyCount" class="review-copy">0 ordens com estudo.</p>
+    <div class="sheet-wrap">
+      <table class="sheet">
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Par</th>
+            <th>Tipo</th>
+            <th>Entrada</th>
+            <th>Saída</th>
+            <th>Zona</th>
+            <th>Nº</th>
+            <th>Risco</th>
+            <th>Força</th>
+            <th>Linhas</th>
+            <th>Zonas</th>
+            <th>Mão</th>
+            <th>Lucro</th>
+            <th>Resultado</th>
+            <th>Média</th>
+            <th>RSI</th>
+            <th>Volume</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="app-footer">
+    <div class="footer-meta">
+      <span>Trade Manager Core</span> • <span>v</span><strong id="app-version">-</strong>
+    </div>
+  </div>
+
+  <script src="../content/export-book.js"></script>
+  <script src="../content/history.js"></script>
+</body>
+</html>

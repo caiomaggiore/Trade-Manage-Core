@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -7,95 +7,93 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body class="trade-manager-core">
-  <!-- Header Principal -->
   <div class="header">
     <h1 class="app-title">TRADE MANAGER CORE</h1>
     <div class="header-controls">
-      <button id="settings-btn" class="btn menu" aria-label="Configurações">
-        <i class="fas fa-cog"></i>
-      </button>
-      <button id="logs-btn" class="btn menu" aria-label="Logs">
+      <a class="btn menu" href="journal.html" aria-label="Diário" title="Diário do ciclo">
+        <i class="fas fa-book"></i>
+      </a>
+      <a class="btn menu" href="memory.html" aria-label="Memória" title="Memória das moedas">
+        <i class="fas fa-clock"></i>
+      </a>
+      <a class="btn menu" href="history.html" aria-label="Histórico" title="Histórico">
         <i class="fas fa-list"></i>
-      </button>
+      </a>
     </div>
   </div>
 
-  <!-- Container Principal -->
   <div class="container">
-    <!-- Painel Principal - Dashboard -->
     <div class="main-panel">
       <div class="main-panel-header">
-        <h3><i class="fas fa-tachometer-alt"></i> PAINEL DE DESENVOLVIMENTO</h3>
-        <p class="main-panel-description">Ferramentas de desenvolvimento e testes do Trade Manager Core</p>
+        <h3><i class="fas fa-chart-line"></i> Trend and Zones</h3>
+        <p class="main-panel-description">Candle M1. Tendência em 40 minutos. Zonas numa janela de 4 horas, com o preço atual na direita</p>
       </div>
 
-      <!-- Seção de Ferramentas -->
       <div class="sub-panel">
-        <h4 class="sub-panel-header">
-          <i class="fas fa-tools"></i> Ferramentas Principais
-        </h4>
-        <div class="panel-grid-2">
-          <button id="analyzeBtn" class="btn primary md">
-            <i class="fas fa-brain"></i>
-            <span>Iniciar Análise</span>
-          </button>
-          <button id="captureBtn" class="btn secondary md">
-            <i class="fas fa-camera"></i>
-            <span>Capturar Tela</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Seção de Teste de Payout -->
-      <div class="sub-panel">
-        <h4 class="sub-panel-header">
-          <i class="fas fa-percentage"></i> Teste de Payout
-        </h4>
-        <div class="panel-content-center">
-          <button id="testPayoutBtn" class="btn primary md">
-            <i class="fas fa-percent"></i>
-            <span>Testar Captura de Payout</span>
-          </button>
+        <div class="panel-item">
+          <span class="panel-item-label">Plataforma</span>
+          <select id="platformSelect" class="input">
+            <option value="pocket-option">Pocket Option</option>
+            <option value="iq-option">IQ Option</option>
+          </select>
         </div>
         <div class="panel-item">
-          <span class="panel-item-label">Resultado:</span>
-          <div class="panel-item-value">
-            <span id="payoutResult">Nenhum teste realizado</span>
-          </div>
+          <span class="panel-item-label">% da banca</span>
+          <input id="stakePercent" class="input" type="number" min="0.01" max="5" step="0.01" value="0.02">
         </div>
         <div class="panel-item">
-          <span class="panel-item-label">Status:</span>
-          <div class="panel-item-value">
-            <span id="devStatus">Pronto para teste</span>
-          </div>
+          <span class="panel-item-label">Payout mínimo</span>
+          <input id="minPayout" class="input" type="number" min="50" max="95" step="1" value="80">
+        </div>
+        <div class="panel-item">
+          <span class="panel-item-label">Mão agora</span>
+          <div class="panel-item-value"><span id="stakeNow">Ainda não calculada</span></div>
+        </div>
+        <div class="panel-item">
+          <span class="panel-item-label">Sala</span>
+          <div class="panel-item-value"><span id="roomStatus">Parado</span></div>
+        </div>
+        <div class="panel-item">
+          <span class="panel-item-label">Decisão</span>
+          <div class="panel-item-value"><span id="decisionStatus">Aguardando</span></div>
+        </div>
+        <div class="run-actions">
+          <button id="startBtn" class="btn primary md" type="button">
+            <i class="fas fa-play"></i>
+            <span>Iniciar</span>
+          </button>
+          <button id="stopBtn" class="btn secondary md hidden" type="button" hidden>
+            <i class="fas fa-stop"></i>
+            <span>Parar</span>
+          </button>
         </div>
       </div>
-    </div>
 
-    <!-- Overlay de Subpáginas (SPA Slide Lateral) -->
-    <div id="tmc-subpage-overlay" class="subpage-overlay">
-      <div id="tmc-subpage-content" class="subpage-shell">
-        <!-- Conteúdo das subpáginas será carregado aqui dinamicamente -->
+      <div class="sub-panel">
+        <h4 class="sub-panel-header">Ordens abertas <span id="openCount">0</span></h4>
+        <div id="openOrders" class="order-cards"></div>
+      </div>
+
+      <div id="reviewBox" class="sub-panel" hidden></div>
+
+      <div class="sub-panel">
+        <h4 class="sub-panel-header">Últimos passos</h4>
+        <ul id="runLog" class="run-log"></ul>
       </div>
     </div>
   </div>
 
-  <!-- Footer Global -->
   <div class="app-footer">
-    <div id="status-processo" class="footer-status info">
-      <i class="fas fa-cog fa-spin status-icon"></i>
-      <span class="status-text">Inicializando sistema...</span>
+    <div id="status-processo" class="footer-status info visible">
+      <i class="fas fa-check-circle status-icon"></i>
+      <span class="status-text">Sistema pronto</span>
     </div>
     <div class="footer-meta">
       <span>Trade Manager Core</span> • <span>v</span><strong id="app-version">-</strong>
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script src="../content/log-sys.js"></script>
-  <script src="../content/state-manager.js"></script>
-  <script src="../content/navigation.js"></script>
-  <script src="../content/capture-screen.js"></script>
+  <script src="../strategy/trend-and-zones.js"></script>
   <script src="../content/index.js"></script>
 </body>
 </html>

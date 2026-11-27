@@ -1,5 +1,16 @@
 # To-Do – Próximas Tarefas
 
+Este arquivo é o plano antigo, da versão 0.1. A ordem atual está em `ROADMAP.md`. A fase 2 daqui (modal, gale, Gemini) não é o roteiro do Trade Manager Core.
+
+## Painel e regra — 0.1.0
+- [x] Estratégia Trend and Zones documentada e testada em código
+- [x] UI no painel lateral nativo do Chrome
+- [x] Adaptador de DOM da Pocket Option separado da regra
+- [ ] Ligar candles de 1 minuto da plataforma
+- [ ] Armar o clique só com decisão, candles e automação ligados
+
+
+
 ## Prioridade Alta ✅ CONCLUÍDO
 - [x] Implementar `src/content/payout-controller.js` com:
   - [x] `getCurrentPayout()` (captura robusta do DOM, fallback e logs)

@@ -1,24 +1,49 @@
-﻿## Arquitetura do Sistema — Trade Manager Core
+## Arquitetura do Sistema — Trade Manager Core
+
+O Core é o sistema atual. A interface é o painel lateral nativo do Chrome (`side_panel` no manifest, página `src/layout/index.html`). O content script não injeta iframe e não empurra o layout da corretora.
+
+A regra Trend and Zones mora em `src/strategy/trend-and-zones.js` e não conhece a tela. Cada corretora implementa o contrato de `src/platform/broker-adapter.js`. A Pocket Option é o primeiro adaptador. O painel fala com a aba ativa por `chrome.tabs.sendMessage`. O clique de compra e venda permanece desligado até existir série de candles e a automação ser armada.
+
+## Arquitetura do Sistema — Trade Manager Core
 
 Este documento alinha o Core com a arquitetura do projeto completo (Trade Manager Pro), mantendo o escopo enxuto e sem duplicações. Referência do projeto completo: `https://github.com/caiomaggiore/trade-manager-pro`.
 
-### 1) Visão Geral (Manifest V3)
+### 1) Visão Geral (Manifest V3) - Arquitetura de Camadas
 
-- UI (Iframe)
-  - Arquivos: `src/layout/index.html`, `src/layout/settings.html`, `src/layout/logs.html`.
-  - Scripts carregados no iframe: `src/content/log-sys.js`, `src/content/state-manager.js`, `src/content/index.js`, `src/content/capture-screen.js`.
-  - Responsabilidade: interface, eventos, status e exibição de resultados. Sem acesso direto ao DOM da página da Pocket Option.
-  - Comunicação interna: `window.postMessage` usando tipos `LOG_MESSAGE` e `UPDATE_STATUS`.
+#### **CAMADA IFRAME (UI - Contexto Isolado)**
+- **Arquivos HTML:** `src/layout/index.html`, `src/layout/settings.html`, `src/layout/logs.html`
+- **Scripts carregados DENTRO do iframe:**
+  - `src/content/state-manager.js` (via `<script>` no HTML)
+  - `src/content/log-sys.js` (via `<script>` no HTML)  
+  - `src/content/settings.js` (via `<script>` no HTML - apenas em settings.html)
+  - `src/content/index.js` (via `<script>` no HTML - apenas em index.html)
+- **Responsabilidade:** Interface, eventos de UI, status e exibição. **SEM acesso ao DOM da Pocket Option**.
+- **Comunicação interna:** `window.postMessage` com tipos `LOG_MESSAGE` e `UPDATE_STATUS`
+- **Acesso a APIs:** `chrome.runtime.sendMessage` para comunicar com outras camadas
 
-- Content Scripts
-  - Arquivo principal: `src/content/content.js`.
-  - Responsabilidade: manipulação do DOM da plataforma (quando necessário), ponte entre UI e Background, injeção/controle do iframe na página.
-  - Regras: manter aqui apenas operações diretas no DOM; regras de negócio devem ser centralizadas (ver seção dev-tools).
+#### **CAMADA DOM (Content Scripts - Contexto da Página)**
+- **Scripts carregados via manifest.json:**
+  - `src/content/log-sys.js` (global na página)
+  - `src/content/state-manager.js` (global na página)
+  - `src/content/navigation.js` (global na página)
+  - `src/content/capture-screen.js` (global na página)
+  - `src/content/pocket-option-dom.js` (global na página)
+  - `src/content/payout-controller.js` (global na página)
+  - `src/content/asset-manager.js` (global na página)
+  - `src/content/content.js` (global na página)
+  - `src/content/index.js` (global na página)
+- **Responsabilidade:** Manipulação do DOM da plataforma, injeção/controle do iframe, ponte entre UI e Background
+- **Acesso:** DOM da Pocket Option, `window.TMCNavigation`, `window.StateManager`
 
-- Background (Service Worker)
-  - Arquivo: `src/background/background.js`.
-  - Responsabilidade: orquestração, acesso a `chrome.storage`, notificações e integrações que não dependem do DOM.
-  - Captura de tela: `chrome.tabs.captureVisibleTab` exposta via mensageria.
+#### **CAMADA BACKGROUND (Service Worker)**
+- **Arquivo:** `src/background/background.js`
+- **Responsabilidade:** Orquestração, `chrome.storage`, notificações, `chrome.tabs.captureVisibleTab`
+- **Comunicação:** `chrome.runtime.onMessage.addListener`
+
+#### **REGRA CRÍTICA - DUPLICAÇÃO INTENCIONAL:**
+- **Scripts são carregados DUAS VEZES:** uma via manifest (DOM) e outra via `<script>` (iframe)
+- **Isso é INTENCIONAL e NECESSÁRIO** para garantir disponibilidade em ambos os contextos
+- **Exemplo:** `state-manager.js` fica disponível como `window.StateManager` tanto no DOM quanto no iframe
 
 Diagrama simplificado do fluxo:
 
@@ -42,11 +67,65 @@ graph TD
   C -- Mensagens --> D
 ```
 
-### 2) Padrões de Comunicação
+### 2) Sistema de Navegação (SPA com Slide Lateral)
 
-- Interno do iframe: `window.postMessage({ type: 'LOG_MESSAGE' | 'UPDATE_STATUS', data })`.
-- Entre contextos (UI/Content/Background): `chrome.runtime.sendMessage({ action, ...payload })` e `chrome.runtime.onMessage.addListener`.
-- Evitar “Message Port Closed”: sempre retornar `true` de forma síncrona quando a resposta for assíncrona.
+#### **Arquitetura Atual (Core) - Simples e Funcional**
+- **Arquivo:** `src/content/navigation.js` (carregado globalmente via manifest)
+- **API Global:** `window.TMCNavigation` disponível em ambos os contextos
+- **Métodos principais:**
+  - `TMCNavigation.openSettings()` - Abre página de configurações
+  - `TMCNavigation.openLogs()` - Abre página de logs  
+  - `TMCNavigation.close()` - Fecha página atual
+- **Funcionamento:**
+  1. Carrega HTML da página via `fetch(chrome.runtime.getURL(path))`
+  2. Injeta conteúdo no overlay `#tmc-subpage-overlay`
+  3. Executa scripts da página carregada dinamicamente
+  4. Aplica animação CSS com classe `.active`
+
+#### **Vantagens do Sistema Atual:**
+- **✅ Simplicidade:** ~133 linhas vs ~589 do legado
+- **✅ Funcional:** IIFE sem classes complexas
+- **✅ Performático:** Carregamento dinâmico apenas quando necessário
+- **✅ Limpo:** Sem over-engineering
+
+#### **Limitações Conhecidas:**
+- **⚠️ Cross-origin:** Scripts executam no contexto do iframe, pode gerar erros
+- **⚠️ Menos robusto:** Sem tratamento avançado de edge cases
+
+### 3) Padrões de Comunicação
+
+#### **QUANDO USAR CADA TIPO:**
+
+**🔹 DENTRO DO IFRAME:**
+```javascript
+// Para logs
+window.logToSystem('Mensagem', 'INFO', 'SOURCE');
+
+// Para status  
+window.postMessage({ type: 'UPDATE_STATUS', data: { message, type: 'success' } }, '*');
+```
+
+**🔹 ENTRE CAMADAS (iframe ↔ DOM ↔ Background):**
+```javascript
+// Do iframe para DOM/Background
+chrome.runtime.sendMessage({ action: 'SAVE_CONFIG', config: data });
+
+// Listener no DOM/Background
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'SAVE_CONFIG') {
+    // Processar e responder
+    sendResponse({ success: true });
+    return true; // CRÍTICO: manter porta aberta para async
+  }
+});
+```
+
+**🔹 ACESSO DIRETO (apenas na camada DOM):**
+```javascript
+// Disponível apenas nos scripts carregados via manifest
+window.StateManager.getConfig();
+window.TMCNavigation.openSettings();
+```
 
 Exemplo de listener correto:
 
